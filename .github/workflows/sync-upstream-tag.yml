@@ -15,8 +15,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    outputs:
-      runs-on-tag: ${{ steps.patch.outputs.runs-on-tag }}
     steps:
       - name: Checkout RunsOn BuildKit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,7 +22,6 @@ jobs:
           fetch-depth: 0
 
       - name: Apply patch series and create tag
-        id: patch
         env:
           UPSTREAM_TAG: ${{ inputs.upstream-tag }}
         run: |
@@ -46,7 +43,6 @@ jobs:
           git fetch --force --tags origin
           if git show-ref --verify --quiet "refs/tags/${runs_on_tag}"; then
             echo "${runs_on_tag} already exists"
-            echo "runs-on-tag=${runs_on_tag}" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
 
@@ -67,14 +63,3 @@ jobs:
           git -C "${patched_worktree}" tag -a "${runs_on_tag}" \
             -m "BuildKit ${UPSTREAM_TAG} with the RunsOn cache export patch"
           git -C "${patched_worktree}" push origin "refs/tags/${runs_on_tag}"
-
-          echo "runs-on-tag=${runs_on_tag}" >> "${GITHUB_OUTPUT}"
-
-  publish:
-    needs: patch
-    permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/release-public-ecr.yml
-    with:
-      tag: ${{ needs.patch.outputs.runs-on-tag }}

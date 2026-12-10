@@ -3,7 +3,7 @@ name: Port RunsOn patch set to a new release line
 # When upstream starts a release line that has no patch set, reapply the
 # previous line's series to its first release, verify it, and open a pull
 # request adding the new directory. Merging that pull request lets the tag sync
-# publish the line. A conflict or failed check opens an issue instead.
+# create patched Git tags for the line. A conflict or failed check opens an issue instead.
 
 on:
   workflow_call:
@@ -344,7 +344,7 @@ jobs:
           gh auth setup-git
           git push origin "${branch}"
           {
-            echo "**Merging this publishes images**: the daily tag sync applies the series to every ${VERSION_LINE} release and publishes it."
+            echo "Merging this lets the daily tag sync apply the series to each ${VERSION_LINE} release and create the patched Git tags."
             echo
             cat "${report}"
             echo
